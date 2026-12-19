@@ -1,10 +1,15 @@
-# Build a Private AI Server with Ollama and Python
+# Build a Private AI Server with Python and Ollama
 
-This project uses Python’s standard library to send one sample note and a question to a local Ollama model. It includes a connection check, a complete example and a fictional note. You can follow the core build on one computer.
+Run a small AI model on a desktop and ask it questions from a laptop. You can build and test both Python scripts on one computer first.
+
+1. **[Download the Starter ZIP](https://github.com/Maitham16/local_ai_server/releases/download/v1.0.1/Local-AI-Server-Starter.zip)** to type along from two empty Python files.
+2. **[Download the Complete ZIP](https://github.com/Maitham16/local_ai_server/releases/download/v1.0.1/Local-AI-Server-Complete.zip)** to run the finished example or compare your code.
+
+Both downloads include the same fictional project note. Python sends the question and a copy of the full note to the Ollama server you choose. Use a server you control.
 
 ## 1. Set up Ollama and Python
 
-Install [Python](https://www.python.org/downloads/), [Ollama](https://ollama.com/download) and your preferred editor. The tutorial uses [VS Code](https://code.visualstudio.com/). Start Ollama and use a terminal to check the installations.
+Install [Python 3](https://www.python.org/downloads/), [VS Code](https://code.visualstudio.com/Download) and [Ollama](https://ollama.com/download) on the computer that will run the model. Start Ollama and open a fresh terminal. On Windows, replace `python3` with `py` throughout.
 
 ```text
 python3 --version
@@ -13,24 +18,28 @@ ollama pull qwen3:1.7b
 ollama list
 ```
 
-In Windows PowerShell, use `py --version` and replace `python3` with `py` in the later commands. The pull needs internet access and downloads about 1.4 GB. Model memory and response speed depend on your computer. The exercises were run with Ollama 0.40.13 and Python 3.13 on macOS, with a separate Linux lab for the network check.
+Look for `qwen3:1.7b` in the list. The first download needs internet access and takes about 1.4 GB of disk space. Working memory and response speed depend on your computer. The scripts use only Python’s standard library. The tutorial uses Python 3.13 and Ollama 0.40.13.
 
-The default address is `http://127.0.0.1:11434`. Use a local model. To disable Ollama’s cloud features completely, see the [local settings in Ollama’s FAQ](https://docs.ollama.com/faq#how-do-i-disable-cloud-features).
+Use the downloaded model. See [Ollama’s local-only settings](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features) to disable cloud features. Restart Ollama after changing its configuration.
 
 ## 2. Open the downloads
 
-- **Starter ZIP**. Extract it and open the `Local-AI-Server-Starter` folder. Both Python files begin empty. The sample note is supplied.
-- **Complete ZIP**. Extract it separately. The complete scripts let you check your work or try the tutorial before writing the code.
+Double-click the starter ZIP on macOS, or right-click it and choose **Extract All** on Windows. In VS Code, choose **File → Open Folder**. Open `Local-AI-Server-Starter` and check for `ask.py`, `check_server.py` and `project-note.md`. The two Python files start empty. Type and save each script as you follow the lesson.
 
-The tutorial’s first connection check types a literal URL. The complete file adds a small option to override the base address with `OLLAMA_URL`. On this Mac’s isolated recording server the port was 11435. For a standard installation keep port 11434.
+To run the finished scripts immediately, extract the complete ZIP separately and open `Local-AI-Server-Complete` instead. Use **Terminal → New Terminal** in the project folder you chose.
 
 ## 3. Run the connection check
 
+With Ollama running, enter these commands in the project folder. Use `curl.exe` in Windows PowerShell.
+
 ```text
+curl http://127.0.0.1:11434
 python3 check_server.py
 ```
 
-Look for `Status: 200` and `qwen3:1.7b`. This asks for the models already installed. If you see a connection error, check the Ollama process and its port. If you see no models, finish the model download.
+The first command should print `Ollama is running`. The script lists installed models. Look for `Status: 200` and `qwen3:1.7b`. If you see a connection error, check that Ollama is running. If the model is missing, repeat the download in step 1.
+
+The lesson teaches `OLLAMA_URL` when you write the first connection script. Both Python scripts read this optional setting and default to `http://127.0.0.1:11434`. The demonstration uses **11434 on both computers**. Leave the setting unset for the usual setup.
 
 ## 4. Ask a question
 
@@ -38,20 +47,121 @@ Look for `Status: 200` and `qwen3:1.7b`. This asks for the models already instal
 python3 ask.py
 ```
 
-Type `Which port should the next test use?` and press Enter. The expected answer is 8080. Open the note to verify the answer. Then edit the new port in the note to 5050, save, and ask again. The script sends the whole sample text for each request. Keep notes short and always verify the answer against the file.
+At the question prompt, type `Which port should the next test use?` and press Enter. Wait for the reply. Open `project-note.md` and check the sentence that says the service moved from port 8000 to 8080. The expected answer is **8080**.
 
-To select an alternate local port on macOS or Linux, prefix the command with `OLLAMA_URL=http://127.0.0.1:11435`. In PowerShell, set `$env:OLLAMA_URL = "http://127.0.0.1:11435"` before running the script. Only use an endpoint you control.
+The numbers in the note describe a fictional service. They are separate from Ollama’s connection port. Keep the note unchanged until the final test.
+
+If you’re using one computer, skip to step 6.
 
 ## 5. Optional client on a second device
 
-Use your own host and client on a trusted LAN. Keep the Ollama HTTP service listening on the host’s loopback interface. Prepare OpenSSH on the host, create an account for the client and confirm that you can sign in. Consult your OS instructions for [macOS Remote Login](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac), [Windows OpenSSH](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse), or your Linux distribution. Verify the host’s key fingerprint using a trusted source, such as the host’s own console, when you first connect.
+Use two computers you control on a trusted local network. The **server** runs Ollama. The **client** needs Python, an SSH client and a copy of the finished project folder. Keep Ollama listening on the server’s loopback address, `127.0.0.1`. Keep both services off the public internet.
 
-Run this in a terminal on the client. Replace `your-user` and `host-on-your-lan` with the actual account and host.
+### Identify the server
+
+On the server, enable SSH for the account you intend to use. Follow [macOS Remote Login](https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac), [Windows OpenSSH](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) or your Linux distribution’s OpenSSH instructions.
+
+In a terminal **on the server**, run these two commands as that account.
 
 ```text
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:11434:127.0.0.1:11434 your-user@host-on-your-lan
+whoami
+hostname
 ```
 
-If the client already runs Ollama locally, use 11435 for the **client** port (the first port in the SSH line) and set `OLLAMA_URL` on the client accordingly. Leave the host port at the port its server actually uses. Leave that terminal open and run the Python scripts in a second terminal. The client’s loopback port reaches the server’s loopback through the authenticated tunnel. Keep the SSH and Ollama ports off the public internet.
+The lab returns `viewer` and `server`. In every client command below, replace `viewer@server` with your own SSH login name and the server’s host name. If the name does not resolve, use the local IP address shown in the server’s network settings. The lab already has a sign-in key and its SSH port configured.
 
-To test offline use after setup, disconnect your router’s internet uplink while keeping the local network and the tunnel active. Only do this on a network you manage, and when interrupting internet access is acceptable. The video demonstrates the idea in an isolated lab. Change the sample note, submit a fresh question, and verify the new answer.
+### Verify the server and test the login
+
+On the server itself, display the fingerprint of its public host key. For an ED25519 key on Linux or macOS, use this command.
+
+```sh
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+For the [default Windows OpenSSH host key](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-server-configuration), use PowerShell on the server.
+
+```powershell
+ssh-keygen -lf "$env:ProgramData\ssh\ssh_host_ed25519_key.pub"
+```
+
+On the **client**, test the login with this command using your own account and host.
+
+```text
+ssh viewer@server hostname
+```
+
+On a first connection, compare the key type and the entire `SHA256` fingerprint in the prompt with the one displayed on the server. Accept only if they match. If they differ, stop and check the host, key type and address. Sign in when prompted. The command should return the server’s name and give you the client prompt back.
+
+The recording lab had one previously verified host key. The command `ssh-keygen -lf ~/.ssh/known_hosts` shows that saved fingerprint in the lab. For a new connection, use the prompt and the server’s own fingerprint as described in [OpenSSH host verification](https://man.openbsd.org/ssh.1#VERIFYING_HOST_KEYS).
+
+### Terminal 1 on the client — keep the tunnel open
+
+Choose **one** of the following commands. The first address and port belong to the client. The second pair belong to the server.
+
+**Usual setup** — forward client port 11434 to the server’s port 11434.
+
+```text
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:11434:127.0.0.1:11434 viewer@server
+```
+
+**If client port 11434 is busy** — for example, if the laptop also runs Ollama, use 11435 on the client. Keep 11434 on the server.
+
+```text
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:11435:127.0.0.1:11434 viewer@server
+```
+
+After successful sign-in the terminal can stay quiet with no new prompt. Leave it open. If you see an error, resolve it before testing the tunnel.
+
+### Terminal 2 on the client — check the port you chose
+
+Open a second, fresh terminal in the client’s project folder. Run only the block that matches your client port and operating system. The Python scripts use `OLLAMA_URL`. The `curl` command uses the address you type.
+
+**Client port 11434, macOS or Linux**
+
+```sh
+curl http://127.0.0.1:11434
+python3 check_server.py
+python3 ask.py
+```
+
+**Client port 11434, Windows PowerShell**
+
+```powershell
+curl.exe http://127.0.0.1:11434
+py check_server.py
+py ask.py
+```
+
+**Client port 11435, macOS or Linux**
+
+```sh
+export OLLAMA_URL=http://127.0.0.1:11435
+curl http://127.0.0.1:11435
+python3 check_server.py
+python3 ask.py
+```
+
+**Client port 11435, Windows PowerShell**
+
+```powershell
+$env:OLLAMA_URL = "http://127.0.0.1:11435"
+curl.exe http://127.0.0.1:11435
+py check_server.py
+py ask.py
+```
+
+Look for the same checks as in step 3. At the question prompt, repeat the question from step 4 and compare the answer with the client’s copy of the note. Keep this terminal open for the final test.
+
+## 6. Change the note and verify the answer
+
+If you’re using two computers, leave the tunnel open throughout these tests. Work on the client in Terminal 2. On one computer, keep using your original project folder.
+
+1. In `project-note.md`, replace **8080** with **5050**. Leave **8000** alone and save.
+2. Run `python3 ask.py` again, or `py ask.py` on Windows. Ask `Which port should the next test use?` Each new run rereads the file.
+3. Check the reply against the note. In the tutorial the model gave **8000**, the old port. The sentence says the service moved **to 5050**.
+4. Run the script again and ask `Which port did the test service move to? Reply with only the new port number.` The model returned **5050** in the demo. Your results may vary.
+5. For one last test, remove the sentence with the port numbers, save and repeat the question in a fresh run. Does the model tell you the answer is missing? Restore the original sentence when you finish.
+
+The video uses two isolated Linux network environments on one Mac. The tools and model were downloaded first. The client and server could reach each other without access to the public internet.
+
+After the final test, return to **Terminal 1** and press **Ctrl+C** to close the tunnel. Ollama continues running on the server. Close Terminal 2 to discard any temporary port setting.
